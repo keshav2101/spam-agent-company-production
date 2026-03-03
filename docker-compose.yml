@@ -1,0 +1,56 @@
+version: "3.9"
+
+# ════════════════════════════════════════════════════
+#  Company Spam Agent — Docker Compose
+#  Services: agent-api + postgres
+# ════════════════════════════════════════════════════
+
+services:
+
+  agent-api:
+    build: .
+    container_name: spam_company_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://spam_user:spam_pass@postgres:5432/spam_db
+    volumes:
+      - ./model_registry:/app/model_registry
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [ spam_net ]
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: spam_company_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spam_user
+      POSTGRES_PASSWORD: spam_pass
+      POSTGRES_DB: spam_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [ spam_net ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U spam_user -d spam_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+
+
+networks:
+  spam_net:
+    driver: bridge

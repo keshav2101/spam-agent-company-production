@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+pydantic
+pydantic-settings
+beautifulsoup4
+httpx
+python-dotenv
+PyPDF2
+scikit-learn
+joblib
+jinja2
+python-multipart
+publicsuffix2
